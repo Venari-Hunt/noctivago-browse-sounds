@@ -84,6 +84,24 @@ export interface PluginInstance {
 // What the app hands a plugin
 // ---------------------------------------------------------------------------
 
+export interface SettingsKitRow {
+  type: 'toggle' | 'select' | 'heading'
+  name: string
+  description?: string
+  /** select only: [value, label] pairs. */
+  options?: Array<[string | number, string]>
+  value?: boolean | string | number
+  onChange?: (value: any) => void
+}
+
+export interface SettingsKit {
+  /** Builds a whole page body from rows. rows[i] is null for headings. */
+  settingsList(rows: SettingsKitRow[]): {
+    element: HTMLElement
+    rows: Array<{ set(value: boolean | string | number): void; setDescription(text: string): void } | null>
+  }
+}
+
 export interface PluginApp {
   tabs: {
     /** Adds a tab. Returns a function that removes it again. */
@@ -96,6 +114,8 @@ export interface PluginApp {
      * it. Returns a function that removes it.
      */
     addPage(page: SettingsPageDefinition): () => void
+    /** Shared page kit: DOM builders in the app's own Settings look. */
+    kit: SettingsKit
   }
   /** The same API core uses (`window.noctivago`). */
   noctivago: NoctivagoApi

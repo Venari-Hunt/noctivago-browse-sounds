@@ -114,6 +114,7 @@ export default class BrowseSoundsPlugin {
     this.unregisterSettings = this.app.settings.addPage(
       createSettingsPage({
         api: this.api,
+        kit: this.app.settings.kit,
         getSettings: () => this.settings,
         setSettings: (patch) => this.updateSettings(patch)
       })

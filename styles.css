@@ -15,9 +15,10 @@
 .bs-tools.bs-sub { flex-wrap: wrap; }
 .bs-tools.bs-sub .bs-dim { font-size: 13px; }
 
-.bs-field { height: 32px; padding-inline: 12px; border: 0; border-radius: var(--radius); background: var(--surface-alt); color: var(--text); min-width: 0; font: inherit; }
+.bs-field { height: 32px; padding-inline: 12px; border: 0; border-radius: var(--radius); background-color: var(--surface-alt); color: var(--text); min-width: 0; font: inherit; }
 .bs-field::placeholder { color: var(--text-dim); }
-select.bs-field { padding-right: 8px; }
+/* Room for the arrow the app draws on selects. Never use the background shorthand on .bs-field: it hides the arrow. */
+select.bs-field { padding-right: var(--select-arrow-room, 28px); }
 .bs-field:disabled { opacity: .38; cursor: not-allowed; }
 
 .bs-b { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 32px; padding-inline: 12px; border: 0; border-radius: var(--radius); background: var(--surface-hover); color: var(--text); font: inherit; font-weight: 600; font-size: 13px; cursor: pointer; white-space: nowrap; transition: background 120ms cubic-bezier(.2,.8,.2,1); text-decoration: none; }

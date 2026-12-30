@@ -289,7 +289,7 @@ export default class BrowseSoundsPlugin {
     this.observer = new IntersectionObserver((entries) => {
       if (entries[0]?.isIntersecting) this.loadMore()
     })
-    this.observer.observe(this.els.sentinel)
+    this.watchSentinel()
 
     this.checkAvailability()
     this.refreshLibrary()
@@ -424,6 +424,13 @@ export default class BrowseSoundsPlugin {
     }
   }
 
+  // The observer only speaks up when the end of the list comes into view. Asked again after each page, it also says so
+  // when the page was too short to push the end out of view (a tall window), or nothing more would ever load.
+  watchSentinel() {
+    this.observer?.unobserve(this.els.sentinel)
+    this.observer?.observe(this.els.sentinel)
+  }
+
   updateSentinelVisibility() {
     this.els.sentinel.classList.toggle('hidden', !SOURCE_KEYS.some((key) => this.sources[key].hasMore))
   }
@@ -517,6 +524,7 @@ export default class BrowseSoundsPlugin {
   async fetchSource(key, { append }) {
     const s = this.sources[key]
     s.loading = true
+    const fetchNo = ++s.fetches
     s.page += 1
     this.updateSearchButtonState()
 
@@ -529,9 +537,13 @@ export default class BrowseSoundsPlugin {
       result = { ok: false, error: cleanErrorMessage(err, 'Search failed.') }
     }
 
+    // Before the checks below: a new search that leaves this source out starts no fetch that would clear it, and the
+    // Search button stayed off. A newer fetch of the same source clears its own.
+    if (fetchNo === s.fetches) {
+      s.loading = false
+      this.updateSearchButtonState()
+    }
     if (requestId !== this.requestId) return // superseded by a newer search
-    s.loading = false
-    this.updateSearchButtonState()
 
     // Superseded by this same source being toggled off (and possibly back
     // on) since this fetch started. Checked after clearing s.loading above
@@ -566,6 +578,7 @@ export default class BrowseSoundsPlugin {
     s.hasMore = Boolean(result.hasMore)
     this.updateStatus()
     this.updateSentinelVisibility()
+    if (result.results.length > 0) this.watchSentinel()
   }
 
   async searchFreesound(page) {

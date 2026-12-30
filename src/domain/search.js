@@ -63,7 +63,7 @@ export function cleanErrorMessage(err, fallback) {
 }
 
 export function freshSourceState() {
-  return { available: false, enabled: true, page: 0, hasMore: false, loading: false, error: null, generation: 0 }
+  return { available: false, enabled: true, page: 0, hasMore: false, loading: false, error: null, generation: 0, fetches: 0 }
 }
 
 
